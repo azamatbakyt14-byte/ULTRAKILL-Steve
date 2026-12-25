@@ -1,0 +1,39 @@
+name: Unpack starter project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Unpack project archive
+        run: |
+          ARCHIVE="ULTRAKILL-Steve-starter.zip"
+          if [ ! -f "$ARCHIVE" ]; then
+            echo "Archive not found: $ARCHIVE"
+            exit 1
+          fi
+          mkdir -p extracted
+          unzip -o "$ARCHIVE" -d extracted
+          cp -a extracted/. .
+          rm -rf extracted
+          rm -f "$ARCHIVE"
+
+      - name: Commit extracted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Unpack ULTRAKILL Steve starter project"
+            git push
+          fi
